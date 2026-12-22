@@ -1,0 +1,4 @@
+Contact: __LINKEDIN_URL__
+Expires: __SECURITY_TXT_EXPIRES__
+Preferred-Languages: en, es, pt
+Canonical: https://__SITE_DOMAIN__/.well-known/security.txt

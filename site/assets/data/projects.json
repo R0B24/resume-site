@@ -1,0 +1,55 @@
+{
+  "_readme": "Edit this file to change the Projects and Outside work sections. Entries with \"draft\": true are not shown on the live site.",
+  "projects": [
+    {
+      "title": "Cloud résumé site (this site)",
+      "summary": "A static site on S3 and CloudFront with AWS WAF, DNSSEC, a strict Content Security Policy and email anti-spoofing records. A small serverless API counts visits. Everything is Terraform, deployed by GitHub Actions through OIDC with no stored keys.",
+      "tags": [
+        "AWS",
+        "Terraform",
+        "GitHub Actions",
+        "CloudFront",
+        "WAF",
+        "Lambda",
+        "DynamoDB"
+      ],
+      "link": "__GITHUB_URL__",
+      "draft": false
+    },
+    {
+      "title": "Pokémon Battle Simulator",
+      "summary": "A turn-based battle game in Python. Each Pokémon is an object with real level-100 stats and four moves. Damage uses the official formula with physical and special attacks, type weaknesses double the hit, accuracy rolls decide misses, and speed decides who goes first. The computer opponent picks its strongest move most of the time and a random one otherwise.",
+      "tags": [
+        "Python",
+        "Object-oriented design",
+        "Game logic"
+      ],
+      "link": "https://github.com/R0B24/Pokemon-Battle",
+      "draft": false
+    },
+    {
+      "title": "Blackjack",
+      "summary": "A two-player card game in Python. The full 52-card deck lives in a dictionary of card names and values, cards are dealt to both players in turn, aces count as 1 or 11, and the game calls the winner when a hand reaches 21.",
+      "tags": [
+        "Python",
+        "Data structures"
+      ],
+      "link": "https://github.com/R0B24/Blackjack",
+      "draft": false
+    }
+  ],
+  "hobbies": [
+    {
+      "name": "Pokémon card collecting",
+      "draft": false
+    },
+    {
+      "name": "Sports card collecting",
+      "draft": false
+    },
+    {
+      "name": "Sneaker collecting",
+      "draft": false
+    }
+  ]
+}
