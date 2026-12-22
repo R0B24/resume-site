@@ -44,15 +44,19 @@ jobs:
           python3 -m pip install --quiet checkov
           checkov -d infra --framework terraform --quiet --compact --soft-fail
       - name: Build site
+        if: vars.SITE_DOMAIN != ''
         env:
           SITE_DOMAIN: ${{ vars.SITE_DOMAIN }}
           LINKEDIN_URL: ${{ vars.LINKEDIN_URL }}
           GITHUB_URL: ${{ vars.GITHUB_URL }}
         run: python3 scripts/render.py
+      - name: Note setup still pending
+        if: vars.SITE_DOMAIN == '' || vars.AWS_DEPLOY_ROLE_ARN == ''
+        run: echo "::notice::Repository variables aren't set yet (see README step 5), so the site build and deploy are skipped."
 
   plan:
     name: Terraform plan (read-only)
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && vars.AWS_PLAN_ROLE_ARN != ''
     needs: checks
     runs-on: ubuntu-latest
     permissions:
@@ -76,7 +80,7 @@ jobs:
 
   deploy:
     name: Apply and publish
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != ''
     needs: checks
     runs-on: ubuntu-latest
     # Add yourself as a required reviewer on this environment in GitHub
