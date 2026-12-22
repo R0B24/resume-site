@@ -36,7 +36,7 @@ flowchart LR
 
 ## Cost
 
-- Domain: about $16 a year for a .com through Route 53 (price as of Dec 2026).
+- Domain: robertburuca.io, registered through Route 53 (about $71 a year for .io).
 - CloudFront flat-rate **Free** plan: $0 a month. It includes the WAF, DDoS protection, the certificate and Route 53 DNS, within 1M requests and 100 GB a month.
 - DNSSEC signing key in KMS: about $1 a month (billed outside the flat-rate plan).
 - Lambda, API Gateway and DynamoDB at this traffic: a few cents a month at most.
@@ -60,7 +60,7 @@ You do steps 1 to 3 yourself; they buy things or create accounts.
    Keep the local `terraform.tfstate` from this step somewhere safe (it isn't committed).
 5. **GitHub repository variables** (Settings > Secrets and variables > Actions > Variables):
    `AWS_PLAN_ROLE_ARN`, `AWS_DEPLOY_ROLE_ARN`, `TF_STATE_BUCKET` (from the bootstrap outputs),
-   `SITE_DOMAIN` (e.g. `robertburuca.com`), `LINKEDIN_URL` (`https://www.linkedin.com/in/robert-buruca/`), `GITHUB_URL` (`https://github.com/R0B24`),
+   `SITE_DOMAIN` (e.g. `robertburuca.io`), `LINKEDIN_URL` (`https://www.linkedin.com/in/robert-buruca/`), `GITHUB_URL` (`https://github.com/R0B24`),
    and optionally `GOOGLE_SITE_VERIFICATION`. If the domain is registered outside Route 53, set `DOMAIN_REGISTERED_IN_ROUTE53` to `false`.
 6. **Import the hosted zone Route 53 made for you** so Terraform doesn't create a second one:
    ```bash
