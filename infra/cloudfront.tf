@@ -39,7 +39,7 @@ resource "aws_cloudfront_response_headers_policy" "security" {
 
   security_headers_config {
     content_security_policy {
-      override                = true
+      override = true
       content_security_policy = join("; ", [
         "default-src 'none'",
         "script-src 'self'",
