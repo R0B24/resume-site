@@ -44,6 +44,77 @@ resource "aws_cloudfront_function" "headers" {
   code    = file("${path.module}/functions/headers.js")
 }
 
+# The old security headers policy, no longer attached to anything. It stays
+# for one deploy so Terraform detaches it from the distribution before trying
+# to delete it (CloudFront refuses to delete a policy that's still attached).
+# Remove this block in a later change and it will be deleted cleanly.
+resource "aws_cloudfront_response_headers_policy" "security" {
+  name = "resume-site-security-headers"
+
+  security_headers_config {
+    content_security_policy {
+      override = true
+      content_security_policy = join("; ", [
+        "default-src 'none'",
+        "script-src 'self'",
+        "style-src 'self'",
+        "img-src 'self' data:",
+        "font-src 'self'",
+        "connect-src 'self'",
+        "manifest-src 'self'",
+        "base-uri 'none'",
+        "form-action 'none'",
+        "frame-ancestors 'none'",
+        "upgrade-insecure-requests"
+      ])
+    }
+    strict_transport_security {
+      override                   = true
+      access_control_max_age_sec = 63072000
+      include_subdomains         = true
+      preload                    = true
+    }
+    content_type_options {
+      override = true
+    }
+    frame_options {
+      override     = true
+      frame_option = "DENY"
+    }
+    referrer_policy {
+      override        = true
+      referrer_policy = "strict-origin-when-cross-origin"
+    }
+  }
+
+  custom_headers_config {
+    items {
+      header   = "Permissions-Policy"
+      override = true
+      value    = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+    }
+    items {
+      header   = "Cross-Origin-Opener-Policy"
+      override = true
+      value    = "same-origin"
+    }
+    items {
+      header   = "Cross-Origin-Resource-Policy"
+      override = true
+      value    = "same-origin"
+    }
+  }
+
+  remove_headers_config {
+    items {
+      header = "x-amz-server-side-encryption"
+    }
+    items {
+      header = "x-amz-version-id"
+    }
+  }
+}
+
 resource "aws_cloudfront_distribution" "site" {
   enabled             = true
   comment             = "resume site"
