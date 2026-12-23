@@ -4,7 +4,7 @@
 Fills in the placeholders (domain, profile links, build info) and inlines
 the architecture diagram so it follows the light/dark theme.
 
-Usage: SITE_DOMAIN=... LINKEDIN_URL=... GITHUB_URL=... python3 scripts/render.py
+Usage: SITE_DOMAIN=... LINKEDIN_URL=... GH_PROFILE_URL=... python3 scripts/render.py
 """
 
 import datetime as dt
@@ -40,7 +40,7 @@ def main():
     values = {
         "__SITE_DOMAIN__": domain,
         "__LINKEDIN_URL__": require_https("LINKEDIN_URL"),
-        "__GITHUB_URL__": require_https("GITHUB_URL"),
+        "__GITHUB_URL__": require_https("GH_PROFILE_URL"),
         "__BUILD_SHA__": (os.environ.get("GITHUB_SHA") or "local")[:7],
         "__BUILD_DATE__": now.date().isoformat(),
         "__SECURITY_TXT_EXPIRES__": (now + dt.timedelta(days=365)).strftime("%Y-%m-%dT%H:%M:%SZ"),

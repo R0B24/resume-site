@@ -48,7 +48,7 @@ jobs:
         env:
           SITE_DOMAIN: ${{ vars.SITE_DOMAIN }}
           LINKEDIN_URL: ${{ vars.LINKEDIN_URL }}
-          GITHUB_URL: ${{ vars.GITHUB_URL }}
+          GH_PROFILE_URL: ${{ vars.GH_PROFILE_URL }}
         run: python3 scripts/render.py
       - name: Note setup still pending
         if: vars.SITE_DOMAIN == '' || vars.AWS_DEPLOY_ROLE_ARN == ''
@@ -111,7 +111,7 @@ jobs:
         env:
           SITE_DOMAIN: ${{ vars.SITE_DOMAIN }}
           LINKEDIN_URL: ${{ vars.LINKEDIN_URL }}
-          GITHUB_URL: ${{ vars.GITHUB_URL }}
+          GH_PROFILE_URL: ${{ vars.GH_PROFILE_URL }}
         run: python3 scripts/render.py
       - name: Upload to S3
         run: |

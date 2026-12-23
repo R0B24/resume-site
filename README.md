@@ -60,7 +60,7 @@ You do steps 1 to 3 yourself; they buy things or create accounts.
    Keep the local `terraform.tfstate` from this step somewhere safe (it isn't committed).
 5. **GitHub repository variables** (Settings > Secrets and variables > Actions > Variables):
    `AWS_PLAN_ROLE_ARN`, `AWS_DEPLOY_ROLE_ARN`, `TF_STATE_BUCKET` (from the bootstrap outputs),
-   `SITE_DOMAIN` (e.g. `robertburuca.io`), `LINKEDIN_URL` (`https://www.linkedin.com/in/robert-buruca/`), `GITHUB_URL` (`https://github.com/R0B24`),
+   `SITE_DOMAIN` (e.g. `robertburuca.io`), `LINKEDIN_URL` (`https://www.linkedin.com/in/robert-buruca/`), `GH_PROFILE_URL` (`https://github.com/R0B24`; GitHub doesn't allow variable names starting with GITHUB_),
    and optionally `GOOGLE_SITE_VERIFICATION`. If the domain is registered outside Route 53, set `DOMAIN_REGISTERED_IN_ROUTE53` to `false`.
 6. **Import the hosted zone Route 53 made for you** so Terraform doesn't create a second one:
    ```bash
@@ -84,7 +84,7 @@ You do steps 1 to 3 yourself; they buy things or create accounts.
 Preview locally:
 
 ```bash
-SITE_DOMAIN=localhost.test LINKEDIN_URL=https://www.linkedin.com/in/you GITHUB_URL=https://github.com/you python3 scripts/render.py
+SITE_DOMAIN=localhost.test LINKEDIN_URL=https://www.linkedin.com/in/you GH_PROFILE_URL=https://github.com/you python3 scripts/render.py
 python3 -m http.server -d dist 8080
 ```
 
