@@ -1,4 +1,8 @@
 # Copy to terraform.tfvars (git-ignored) and fill in.
 github_repo        = "YOUR-GITHUB-USER/resume-site"
+# Repos created after July 15, 2026: GitHub puts these IDs in its sign-in token.
+# Find them with: gh api repos/OWNER/REPO --jq "{repo: .id, owner: .owner.id}"
+github_owner_id    = 0
+github_repo_id     = 0
 budget_alert_email = "you@example.com"
 monthly_budget_usd = 5

@@ -54,7 +54,7 @@ You do steps 1 to 3 yourself; they buy things or create accounts.
    ```bash
    aws sso login
    cd infra/bootstrap
-   cp terraform.tfvars.example terraform.tfvars   # set github_repo and your budget email
+   cp terraform.tfvars.example terraform.tfvars   # set github_repo, the two GitHub IDs and your budget email
    terraform init && terraform apply
    ```
    Keep the local `terraform.tfstate` from this step somewhere safe (it isn't committed).
