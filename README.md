@@ -29,7 +29,7 @@ flowchart LR
 | Look-alike pages framing or scripting yours | CSP (`default-src 'none'`, no inline script), `frame-ancestors 'none'`, X-Frame-Options DENY |
 | Downgrade to HTTP | HSTS 2 years with `includeSubDomains; preload`, TLS 1.2+ only |
 | Direct access to the bucket or API | S3 Block Public Access + Origin Access Control; Lambda rejects requests without CloudFront's secret header |
-| Bots, scrapers, counter abuse | WAF rate limits (60 per 5 min on `/api`, 1,000 overall), AWS IP reputation, common and known-bad-input rule sets, API Gateway throttling |
+| Bots, scrapers, counter abuse | WAF rate limit (300 requests per 5 min per IP), AWS IP reputation, common and known-bad-input rule sets, API Gateway throttling |
 | Leaked CI credentials | No AWS keys anywhere: GitHub OIDC; PRs get read-only; deploy only from `main` through the `production` environment; CI roles can't edit themselves |
 | Impersonation | `rel="me"` and schema.org `sameAs` links to your LinkedIn and GitHub; add this domain to both profiles so they point back |
 | Surprise bills | AWS Budgets alert at 80% forecast and 100% actual of $5 |

@@ -1,4 +1,4 @@
-# Five rules, which fits the CloudFront flat-rate Free plan's WAF allowance.
+# Four rules, which fits the CloudFront flat-rate Free plan's WAF allowance.
 resource "aws_wafv2_web_acl" "site" {
   name  = "resume-site"
   scope = "CLOUDFRONT"
@@ -7,48 +7,19 @@ resource "aws_wafv2_web_acl" "site" {
     allow {}
   }
 
-  # Tight limit on the API so nobody can pump the visitor counter.
+  # One per-IP limit for the whole site, including the visitor counter API.
+  # The Free flat-rate plan doesn't allow scoping a rate rule to a path (a
+  # byte match), so this single limit is set low enough to stop anyone
+  # pumping the counter while staying far above what a real visitor needs.
   rule {
-    name     = "rate-limit-api"
+    name     = "rate-limit-all"
     priority = 0
     action {
       block {}
     }
     statement {
       rate_based_statement {
-        limit              = 60
-        aggregate_key_type = "IP"
-        scope_down_statement {
-          byte_match_statement {
-            search_string         = "/api/"
-            positional_constraint = "STARTS_WITH"
-            field_to_match {
-              uri_path {}
-            }
-            text_transformation {
-              priority = 0
-              type     = "NONE"
-            }
-          }
-        }
-      }
-    }
-    visibility_config {
-      cloudwatch_metrics_enabled = true
-      metric_name                = "rate-limit-api"
-      sampled_requests_enabled   = true
-    }
-  }
-
-  rule {
-    name     = "rate-limit-all"
-    priority = 1
-    action {
-      block {}
-    }
-    statement {
-      rate_based_statement {
-        limit              = 1000
+        limit              = 300
         aggregate_key_type = "IP"
       }
     }
@@ -61,9 +32,9 @@ resource "aws_wafv2_web_acl" "site" {
 
   dynamic "rule" {
     for_each = {
-      "AWSManagedRulesAmazonIpReputationList" = 2
-      "AWSManagedRulesCommonRuleSet"          = 3
-      "AWSManagedRulesKnownBadInputsRuleSet"  = 4
+      "AWSManagedRulesAmazonIpReputationList" = 1
+      "AWSManagedRulesCommonRuleSet"          = 2
+      "AWSManagedRulesKnownBadInputsRuleSet"  = 3
     }
     content {
       name     = rule.key
