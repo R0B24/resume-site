@@ -4,6 +4,12 @@
 resource "aws_route53_zone" "main" {
   name    = var.domain_name
   comment = "resume site"
+
+  # The registrar points the domain at this zone's name servers. Replacing it
+  # would take the site and DNSSEC offline, so Terraform must never destroy it.
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 # ---------- Site records ----------
