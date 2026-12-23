@@ -9,19 +9,23 @@ resource "aws_acm_certificate" "site" {
   }
 }
 
-resource "aws_route53_record" "cert_validation" {
-  for_each = {
-    for o in aws_acm_certificate.site.domain_validation_options : o.domain_name => {
-      name   = o.resource_record_name
-      type   = o.resource_record_type
-      record = o.resource_record_value
-    }
+# The record names come from ACM after the certificate exists, so key the
+# records by the domain names we already know. That way Terraform can plan
+# (and import) before the certificate is created.
+locals {
+  cert_domains = [var.domain_name, "www.${var.domain_name}"]
+  cert_dvo = {
+    for o in aws_acm_certificate.site.domain_validation_options : o.domain_name => o
   }
+}
+
+resource "aws_route53_record" "cert_validation" {
+  for_each        = toset(local.cert_domains)
   zone_id         = aws_route53_zone.main.zone_id
-  name            = each.value.name
-  type            = each.value.type
+  name            = local.cert_dvo[each.key].resource_record_name
+  type            = local.cert_dvo[each.key].resource_record_type
   ttl             = 300
-  records         = [each.value.record]
+  records         = [local.cert_dvo[each.key].resource_record_value]
   allow_overwrite = true
 }
 
