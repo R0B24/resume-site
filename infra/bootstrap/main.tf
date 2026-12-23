@@ -173,10 +173,9 @@ locals {
 
   # GitHub's OIDC subject: "repo:OWNER/REPO" on older repos, and
   # "repo:OWNER@OWNER_ID/REPO@REPO_ID" on repos created after July 15, 2026.
-  repo_parts = split("/", var.github_repo)
-  oidc_sub_prefix = (var.github_owner_id > 0 && var.github_repo_id > 0
-    ? "repo:${local.repo_parts[0]}@${var.github_owner_id}/${local.repo_parts[1]}@${var.github_repo_id}"
-    : "repo:${var.github_repo}")
+  repo_parts      = split("/", var.github_repo)
+  oidc_sub_new    = "repo:${local.repo_parts[0]}@${var.github_owner_id}/${local.repo_parts[1]}@${var.github_repo_id}"
+  oidc_sub_prefix = var.github_owner_id > 0 && var.github_repo_id > 0 ? local.oidc_sub_new : "repo:${var.github_repo}"
 }
 
 # Plan role: read-only, usable from pull requests.
