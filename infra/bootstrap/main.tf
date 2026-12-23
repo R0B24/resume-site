@@ -39,6 +39,18 @@ variable "github_repo" {
   type        = string
 }
 
+variable "github_owner_id" {
+  description = "Numeric GitHub ID of the repo owner. Repos created after July 15, 2026 put it in the OIDC subject claim (repo:OWNER@OWNER_ID/REPO@REPO_ID). Leave 0 for older repos."
+  type        = number
+  default     = 0
+}
+
+variable "github_repo_id" {
+  description = "Numeric GitHub ID of the repo, used with github_owner_id. Leave 0 for older repos."
+  type        = number
+  default     = 0
+}
+
 variable "budget_alert_email" {
   description = "Where AWS Budgets sends the spend alert. Kept in terraform.tfvars, never committed."
   type        = string
@@ -158,6 +170,12 @@ resource "aws_iam_openid_connect_provider" "github" {
 
 locals {
   oidc_aud = { "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com" }
+
+  # GitHub's OIDC subject: "repo:OWNER/REPO" on older repos, and
+  # "repo:OWNER@OWNER_ID/REPO@REPO_ID" on repos created after July 15, 2026.
+  repo_parts      = split("/", var.github_repo)
+  oidc_sub_new    = "repo:${local.repo_parts[0]}@${var.github_owner_id}/${local.repo_parts[1]}@${var.github_repo_id}"
+  oidc_sub_prefix = var.github_owner_id > 0 && var.github_repo_id > 0 ? local.oidc_sub_new : "repo:${var.github_repo}"
 }
 
 # Plan role: read-only, usable from pull requests.
@@ -172,7 +190,7 @@ resource "aws_iam_role" "plan" {
       Action    = "sts:AssumeRoleWithWebIdentity"
       Condition = {
         StringEquals = merge(local.oidc_aud, {
-          "token.actions.githubusercontent.com:sub" = "repo:${var.github_repo}:pull_request"
+          "token.actions.githubusercontent.com:sub" = "${local.oidc_sub_prefix}:pull_request"
         })
       }
     }]
@@ -197,7 +215,7 @@ resource "aws_iam_role" "deploy" {
       Action    = "sts:AssumeRoleWithWebIdentity"
       Condition = {
         StringEquals = merge(local.oidc_aud, {
-          "token.actions.githubusercontent.com:sub" = "repo:${var.github_repo}:environment:production"
+          "token.actions.githubusercontent.com:sub" = "${local.oidc_sub_prefix}:environment:production"
         })
       }
     }]
@@ -264,3 +282,4 @@ resource "aws_iam_role_policy" "state_access" {
 output "state_bucket" { value = aws_s3_bucket.state.bucket }
 output "plan_role_arn" { value = aws_iam_role.plan.arn }
 output "deploy_role_arn" { value = aws_iam_role.deploy.arn }
+output "oidc_subject_prefix" { value = local.oidc_sub_prefix }

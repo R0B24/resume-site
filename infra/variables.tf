@@ -1,6 +1,13 @@
 variable "domain_name" {
-  description = "Apex domain for the site, e.g. robertburuca.com"
+  description = "Apex domain for the site, e.g. robertburuca.io"
   type        = string
+
+  # A stray space or line break here would make Terraform want to replace the
+  # DNS zone, so refuse anything but a plain lower-case domain.
+  validation {
+    condition     = can(regex("^[a-z0-9-]+(\\.[a-z0-9-]+)+$", var.domain_name))
+    error_message = "domain_name must be a plain domain like robertburuca.io, with no spaces or line breaks."
+  }
 }
 
 variable "domain_registered_in_route53" {
